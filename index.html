@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BDU İmtahan Giriş Balı Kalkulyatoru</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f0f4f8;
+            color: #1e293b;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            max-width: 450px;
+            width: 100%;
+        }
+        h2 {
+            text-align: center;
+            color: #0f172a;
+            margin-top: 0;
+        }
+        .group {
+            margin-bottom: 16px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+        .row {
+            display: flex;
+            gap: 10px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #1d4ed8;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8fafc;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            display: none;
+        }
+        .result p {
+            margin: 6px 0;
+            font-size: 15px;
+        }
+        .total {
+            font-size: 20px;
+            font-weight: bold;
+            color: #16a34a;
+            margin-top: 10px;
+            border-top: 1px solid #cbd5e1;
+            padding-top: 10px;
+        }
+        .warning {
+            color: #dc2626;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>BDU Giriş Balı Kalkulyatoru</h2>
+
+    <div class="group">
+        <label>Kollokvium qiymətləri (0-10):</label>
+        <div class="row">
+            <input type="number" id="k1" placeholder="1-ci" min="0" max="10" step="0.1">
+            <input type="number" id="k2" placeholder="2-ci" min="0" max="10" step="0.1">
+            <input type="number" id="k3" placeholder="3-cü" min="0" max="10" step="0.1">
+        </div>
+    </div>
+
+    <div class="group">
+        <label>Seminar qiymətləri (vergüllə ayırın, məs: 8, 9, 7):</label>
+        <input type="text" id="seminars" placeholder="Məs: 8, 9, 10, 7">
+    </div>
+
+    <div class="group">
+        <label>Sərbəst iş balı (0-10):</label>
+        <input type="number" id="serbest" placeholder="Məs: 9" min="0" max="10" step="0.1">
+    </div>
+
+    <div class="group">
+        <label>Davamiyyət məlumatları:</label>
+        <div class="row">
+            <input type="number" id="totalHours" placeholder="Ümumi saat (məs: 45)" min="1">
+            <input type="number" id="absences" placeholder="Qayıb sayı (dərs)" min="0">
+        </div>
+    </div>
+
+    <button onclick="hesabla()">Balı Hesabla</button>
+
+    <div class="result" id="resultBox">
+        <p id="resKollok"></p>
+        <p id="resSeminar"></p>
+        <p id="resSerbest"></p>
+        <p id="resDavamiyyet"></p>
+        <div class="total" id="resTotal"></div>
+        <div class="warning" id="resWarning"></div>
+    </div>
+</div>
+
+<script>
+    function hesabla() {
+        const k1 = parseFloat(document.getElementById('k1').value) || 0;
+        const k2 = parseFloat(document.getElementById('k2').value) || 0;
+        const k3 = parseFloat(document.getElementById('k3').value) || 0;
+        const kollokBal = (k1 + k2 + k3) * 0.6;
+
+        const semText = document.getElementById('seminars').value;
+        const semArray = semText.split(',')
+            .map(s => parseFloat(s.trim()))
+            .filter(n => !isNaN(n));
+        
+        let seminarBal = 0;
+        if (semArray.length > 0) {
+            const semSum = semArray.reduce((a, b) => a + b, 0);
+            const semAvg = semSum / semArray.length;
+            seminarBal = semAvg * 1.2;
+        }
+
+        const serbestBal = parseFloat(document.getElementById('serbest').value) || 0;
+
+        const totalHours = parseFloat(document.getElementById('totalHours').value) || 45;
+        const absenceLessons = parseFloat(document.getElementById('absences').value) || 0;
+        const absenceHours = absenceLessons * 2; // 1 dərs = 2 saat
+        
+        let davamiyyetBal = 10 - ((absenceHours * 10) / totalHours);
+        if (davamiyyetBal < 0) davamiyyetBal = 0;
+
+        const yekun = kollokBal + seminarBal + serbestBal + davamiyyetBal;
+
+        document.getElementById('resKollok').innerText = `Kollokvium balı: ${kollokBal.toFixed(2)} / 18`;
+        document.getElementById('resSeminar').innerText = `Seminar balı: ${seminarBal.toFixed(2)} / 12`;
+        document.getElementById('resSerbest').innerText = `Sərbəst iş: ${serbestBal.toFixed(2)} / 10`;
+        document.getElementById('resDavamiyyet').innerText = `Davamiyyət balı: ${davamiyyetBal.toFixed(2)} / 10 (${absenceHours} saat qayıb)`;
+        document.getElementById('resTotal').innerText = `Yekun Giriş Balı: ${yekun.toFixed(2)} / 50`;
+
+        const warningEl = document.getElementById('resWarning');
+        if (absenceHours > totalHours * 0.25) {
+            warningEl.innerText = "⚠️ DİQQƏT: 25% qayıb limitini keçmisiniz (Kəsr)!";
+        } else {
+            warningEl.innerText = "";
+        }
+
+        document.getElementById('resultBox').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
